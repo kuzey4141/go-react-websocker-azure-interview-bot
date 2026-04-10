@@ -41,7 +41,7 @@ After cloning or downloading the repo:
 
 ```bash
 # 1. Enter the main project folder
-cd mulakat-projesi
+cd go-react-websocket-azure-interview-bot
 
 # 2. Install frontend dependencies
 cd frontend

@@ -11,16 +11,16 @@ func main() {
 
 	errLoad := godotenv.Load()
 	if errLoad != nil {
-		fmt.Println("Uyarı: .env dosyası bulunamadı. (Eğer Azure'daysak bu normaldir)")
+		fmt.Println("Warning: .env file not found. (This is normal if the app is running on Azure.)")
 	}
 
 	http.HandleFunc("/ws", handleConnections)
 
-	fmt.Println("Go WebSocket Sunucusu başlıyor...")
-	fmt.Println("ws://localhost:8080/ws adresinde dinlemede.")
+	fmt.Println("Starting Go WebSocket server...")
+	fmt.Println("Listening on ws://localhost:8080/ws.")
 
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
-		panic("Sunucu başlatılırken hata oluştu: " + err.Error())
+		panic("An error occurred while starting the server: " + err.Error())
 	}
 }

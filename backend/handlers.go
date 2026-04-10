@@ -16,21 +16,21 @@ var upgrader = websocket.Upgrader{
 }
 
 func handleConnections(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("Birisi /ws adresine bağlanmaya çalışıyor...")
+	fmt.Println("A client is attempting to connect to /ws...")
 
 	ws, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
-		fmt.Println("Upgrade hatası:", err)
+		fmt.Println("Upgrade error:", err)
 		return
 	}
 	defer ws.Close()
 
-	fmt.Println("İstemci başarıyla bağlandı! LLM Modunda...")
+	fmt.Println("Client connected successfully. Running in LLM mode...")
 
 	go func() {
-		aiMessage, err := callAzureOpenAI("Merhaba")
+		aiMessage, err := callAzureOpenAI("Hello")
 		if err != nil {
-			ws.WriteMessage(websocket.TextMessage, []byte("Yapay zeka başlatılırken hata oluştu: "+err.Error()))
+			ws.WriteMessage(websocket.TextMessage, []byte("An error occurred while starting the AI: "+err.Error()))
 		} else {
 			ws.WriteMessage(websocket.TextMessage, []byte(aiMessage))
 		}
@@ -39,22 +39,22 @@ func handleConnections(w http.ResponseWriter, r *http.Request) {
 	for {
 		_, userMessageBytes, err := ws.ReadMessage()
 		if err != nil {
-			fmt.Println("Okuma hatası (bağlantı kapandı):", err)
+			fmt.Println("Read error (connection closed):", err)
 			break
 		}
 
-		fmt.Printf("Mesaj alındı: %s\n", string(userMessageBytes))
+		fmt.Printf("Message received: %s\n", string(userMessageBytes))
 
 		aiResponse, err := callAzureOpenAI(string(userMessageBytes))
 		if err != nil {
-			fmt.Println("Yapay zeka hatası:", err)
-			ws.WriteMessage(websocket.TextMessage, []byte("Yapay zekadan cevap alınamadı: "+err.Error()))
+			fmt.Println("AI error:", err)
+			ws.WriteMessage(websocket.TextMessage, []byte("Could not get a response from the AI: "+err.Error()))
 			continue
 		}
 
 		err = ws.WriteMessage(websocket.TextMessage, []byte(aiResponse))
 		if err != nil {
-			fmt.Println("Yazma hatası:", err)
+			fmt.Println("Write error:", err)
 			break
 		}
 	}

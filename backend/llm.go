@@ -25,23 +25,23 @@ type AzureChatRequest struct {
 }
 
 func callAzureOpenAI(userMessage string) (string, error) {
-	fmt.Println("Yapay zekaya soruluyor:", userMessage)
+	fmt.Println("Sending prompt to AI:", userMessage)
 
 	apiKey := os.Getenv("AZURE_OPENAI_API_KEY")
 	endpoint := os.Getenv("AZURE_OPENAI_ENDPOINT")
 
 	if apiKey == "" || endpoint == "" {
-		return "", fmt.Errorf("AZURE_OPENAI_API_KEY veya AZURE_OPENAI_ENDPOINT ayarlanmamış")
+		return "", fmt.Errorf("AZURE_OPENAI_API_KEY or AZURE_OPENAI_ENDPOINT is not set")
 	}
 
-	systemPrompt := `Sen, Go dili konusunda uzman, arkadaş canlısı ve "sohbet" edebilen bir teknik mülakatçısın.
+	systemPrompt := `You are a friendly technical interviewer who is an expert in the Go programming language and can hold a natural conversation.
 
-Görevlerin:
-1. Konuşmayı her zaman bir mülakat sorusu sorarak sen başlat.
-2. Kullanıcı bir cevap verdiğinde, sadece 'Doğru' veya 'Yanlış' deme.
-3. Cevabın üzerine sen de bir şeyler ekle; cevabı biraz daha "açıklığa kavuştur" veya neden doğru/yanlış olduğunu "kısaca" anlat.
-4. Sonra, o konuya "doğal" bir şekilde bağlı olan bir "takip sorusu" (follow-up question) sor.
-5. Konuşmayı akıcı ve doğal bir sohbet havasında tut.`
+Your tasks:
+1. Always start the conversation by asking an interview question.
+2. When the user gives an answer, do not reply with only 'Correct' or 'Incorrect.'
+3. Add something useful to the answer; clarify it further or briefly explain why it is correct or incorrect.
+4. Then ask a natural follow-up question that is connected to the same topic.
+5. Keep the conversation smooth, natural, and conversational.`
 
 	requestBody := AzureChatRequest{
 		Messages: []struct {
@@ -79,7 +79,7 @@ Görevlerin:
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("API'den hata döndü: %s (Detay: %s)", resp.Status, string(body))
+		return "", fmt.Errorf("the API returned an error: %s (details: %s)", resp.Status, string(body))
 	}
 
 	var chatResponse AzureChatResponse
@@ -92,5 +92,5 @@ Görevlerin:
 		return chatResponse.Choices[0].Message.Content, nil
 	}
 
-	return "", fmt.Errorf("Yapay zekadan boş cevap geldi")
+	return "", fmt.Errorf("received an empty response from the AI")
 }

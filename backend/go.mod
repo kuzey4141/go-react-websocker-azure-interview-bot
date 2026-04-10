@@ -1,4 +1,4 @@
-module mulakat-projesi/backend
+module go-react-websocker-azure-interview-bot/backend
 
 go 1.22.2
 
